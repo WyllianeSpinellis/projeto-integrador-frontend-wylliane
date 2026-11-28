@@ -1,5 +1,13 @@
 "use strict";
 
+/*
+Planejamento — dados → classificar → resumir
+Tema: emblemas do SapaClub.
+Entrada: meses selecionados e termo de busca.
+Processamento: filtrar e classificar cada emblema.
+Saída: cartões e resumo atualizados na página.
+*/
+
 const emblemas = [
   {
     meses: 1,
@@ -67,10 +75,69 @@ const emblemas = [
   },
 ];
 
+function classificarEmblema(emblema, mesesAtuais) {
+  let estado;
+
+  if (mesesAtuais >= emblema.meses) {
+    estado = "unlocked";
+  } else if (emblema.meses - mesesAtuais <= 2) {
+    estado = "locked perto";
+  } else {
+    estado = "locked";
+  }
+
+  let grupo;
+
+  switch (emblema.meses) {
+    case 1:
+      grupo = "inicio";
+      break;
+    case 2:
+    case 3:
+      grupo = "primeiros-lacos";
+      break;
+    case 6:
+    case 9:
+      grupo = "comunidade";
+      break;
+    default:
+      grupo = "marcos-longos";
+  }
+
+  return { estado, grupo };
+}
+
+function contarEmblemasProximos(lista, mesesAtuais) {
+  let totalProximos = 0;
+
+  for (const emblema of lista) {
+    if (
+      mesesAtuais < emblema.meses &&
+      emblema.meses - mesesAtuais <= 2
+    ) {
+      totalProximos += 1;
+    }
+  }
+
+  return totalProximos;
+}
+
+function encontrarProximoEmblema(lista, mesesAtuais) {
+  let indice = 0;
+
+  while (indice < lista.length && lista[indice].meses <= mesesAtuais) {
+    indice += 1;
+  }
+
+  return lista[indice] || null;
+}
+
 const chavePasse = "sapaclub-passe";
 const chaveFavoritos = "sapaclub-favoritos";
 
 const listaEmblemas = document.querySelector("#badge-list");
+const campoBuscaEmblemas = document.querySelector("#badge-search");
+const resumoEmblemas = document.querySelector("#badge-summary");
 const controleMeses = document.querySelector("#months");
 const botaoSalvarPasse = document.querySelector("#save-pass");
 const formulario = document.querySelector("#join-form");
@@ -90,72 +157,89 @@ function salvarDados(chave, dados) {
 }
 
 function criarImagemEmblema(emblema) {
-  return `
-    <svg
-      class="badge-svg"
-      viewBox="0 0 120 120"
-      role="img"
-      aria-label="Emblema ${emblema.nome}"
-      xmlns="http://www.w3.org/2000/svg"
-    >
-      <path
-        d="M60 5 74 15 91 11 98 28 114 38 108 56 115 72 101 85 100 103 81 105 68 117 52 108 35 115 26 98 9 91 15 73 5 58 17 43 16 25 35 23 47 8Z"
-        fill="${emblema.cor}"
-        stroke="#fff8f0"
-        stroke-width="4"
-      />
-      <circle cx="60" cy="61" r="34" fill="${emblema.fundo}" />
-      <text
-        x="60"
-        y="73"
-        text-anchor="middle"
-        font-size="38"
-        fill="#38243b"
-        font-family="Arial, sans-serif"
-      >${emblema.simbolo}</text>
-    </svg>
-  `;
+  const namespace = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(namespace, "svg");
+
+  svg.setAttribute("class", "badge-svg");
+  svg.setAttribute("viewBox", "0 0 120 120");
+  svg.setAttribute("role", "img");
+  svg.setAttribute("aria-label", `Emblema ${emblema.nome}`);
+
+  const forma = document.createElementNS(namespace, "path");
+  forma.setAttribute(
+    "d",
+    "M60 5 74 15 91 11 98 28 114 38 108 56 115 72 101 85 100 103 81 105 68 117 52 108 35 115 26 98 9 91 15 73 5 58 17 43 16 25 35 23 47 8Z",
+  );
+  forma.setAttribute("fill", emblema.cor);
+  forma.setAttribute("stroke", "#fff8f0");
+  forma.setAttribute("stroke-width", "4");
+
+  const centro = document.createElementNS(namespace, "circle");
+  centro.setAttribute("cx", "60");
+  centro.setAttribute("cy", "61");
+  centro.setAttribute("r", "34");
+  centro.setAttribute("fill", emblema.fundo);
+
+  const simbolo = document.createElementNS(namespace, "text");
+  simbolo.setAttribute("x", "60");
+  simbolo.setAttribute("y", "73");
+  simbolo.setAttribute("text-anchor", "middle");
+  simbolo.setAttribute("font-size", "38");
+  simbolo.setAttribute("fill", "#38243b");
+  simbolo.setAttribute("font-family", "Arial, sans-serif");
+  simbolo.textContent = emblema.simbolo;
+
+  svg.append(forma, centro, simbolo);
+  return svg;
 }
 
 function criarCartaoEmblema(emblema, mesesAtuais, favoritos) {
-  const desbloqueado = mesesAtuais >= emblema.meses;
+  const classificacao = classificarEmblema(emblema, mesesAtuais);
+  const desbloqueado = classificacao.estado === "unlocked";
   const favorito = favoritos.includes(emblema.meses);
   const unidade = emblema.meses === 1 ? "mês" : "meses";
 
-  // Correção: o estado bloqueado é informado por texto, sem depender só da aparência.
-    return `
-  <article class="badge-card ${desbloqueado ? "unlocked" : "locked"}">
-      <button
-        class="favorite-button"
-        type="button"
-        data-favorite="${emblema.meses}"
-        aria-pressed="${favorito}"
-        aria-label="${
-          favorito ? "Remover dos favoritos" : "Adicionar aos favoritos"
-        }: emblema ${emblema.nome}"
-      >
-        ${favorito ? "♥" : "♡"}
-      </button>
+  const cartao = document.createElement("article");
+  cartao.className = `badge-card ${classificacao.estado}`;
+  cartao.dataset.grupo = classificacao.grupo;
 
-      ${criarImagemEmblema(emblema)}
+  const botaoFavorito = document.createElement("button");
+  botaoFavorito.className = "favorite-button";
+  botaoFavorito.type = "button";
+  botaoFavorito.dataset.favorite = emblema.meses;
+  botaoFavorito.setAttribute("aria-pressed", String(favorito));
+  botaoFavorito.setAttribute(
+    "aria-label",
+    `${favorito ? "Remover dos favoritos" : "Adicionar aos favoritos"}: emblema ${emblema.nome}`,
+  );
+  botaoFavorito.textContent = favorito ? "♥" : "♡";
 
-      <p class="badge-month">
-        ${emblema.meses} ${unidade}
-      </p>
+  const mesEmblema = document.createElement("p");
+  mesEmblema.className = "badge-month";
+  mesEmblema.textContent = `${emblema.meses} ${unidade}`;
 
-      <h3>${emblema.nome}</h3>
+  const titulo = document.createElement("h3");
+  titulo.textContent = emblema.nome;
 
-      <p>${emblema.descricao}</p>
+  const descricao = document.createElement("p");
+  descricao.textContent = emblema.descricao;
 
-      <p class="badge-status">
-        ${
-          desbloqueado
-            ? "Emblema desbloqueado."
-            : "Bloqueado — continue sua jornada."
-        }
-      </p>
-    </article>
-  `;
+  const status = document.createElement("p");
+  status.className = "badge-status";
+  status.textContent = desbloqueado
+    ? "Emblema desbloqueado."
+    : "Bloqueado — continue sua jornada.";
+
+  cartao.append(
+    botaoFavorito,
+    criarImagemEmblema(emblema),
+    mesEmblema,
+    titulo,
+    descricao,
+    status,
+  );
+
+  return cartao;
 }
 
 function atualizarEmblemas() {
@@ -165,26 +249,84 @@ function atualizarEmblemas() {
 
   const mesesAtuais = Number(controleMeses.value);
   const favoritos = lerDados(chaveFavoritos, []);
+  const termo =
+    campoBuscaEmblemas?.value.trim().toLocaleLowerCase("pt-BR") || "";
 
-  listaEmblemas.innerHTML = emblemas
-    .map((emblema) =>
-      criarCartaoEmblema(emblema, mesesAtuais, favoritos),
-    )
-    .join("");
+  const emblemasFiltrados = emblemas.filter((emblema) =>
+    emblema.nome.toLocaleLowerCase("pt-BR").includes(termo),
+  );
+
+  const cartoes = emblemasFiltrados.map((emblema) =>
+    criarCartaoEmblema(emblema, mesesAtuais, favoritos),
+  );
+
+  listaEmblemas.replaceChildren(...cartoes);
+
+  const totalDesbloqueados = emblemasFiltrados.reduce(
+    (total, emblema) => total + (mesesAtuais >= emblema.meses ? 1 : 0),
+    0,
+  );
+
+  const totalProximos = contarEmblemasProximos(
+    emblemasFiltrados,
+    mesesAtuais,
+  );
+
+  const proximoEmblema = encontrarProximoEmblema(
+    emblemasFiltrados,
+    mesesAtuais,
+  );
+
+  if (resumoEmblemas) {
+    const total = emblemasFiltrados.length;
+    const textoEmblemas =
+      total === 1 ? "emblema encontrado" : "emblemas encontrados";
+    const textoDesbloqueados =
+      totalDesbloqueados === 1 ? "desbloqueado" : "desbloqueados";
+    const textoProximos =
+      totalProximos === 1
+        ? "próximo de desbloquear"
+        : "próximos de desbloquear";
+
+    let textoProximoMarco;
+
+    if (proximoEmblema) {
+      textoProximoMarco =
+        `Próximo marco: ${proximoEmblema.nome}, ` +
+        `aos ${proximoEmblema.meses} meses.`;
+    } else if (total === 0) {
+      textoProximoMarco = "Nenhum emblema corresponde à busca.";
+    } else {
+      textoProximoMarco = "Todos os emblemas encontrados estão desbloqueados.";
+    }
+
+    resumoEmblemas.textContent =
+      `${total} ${textoEmblemas}; ` +
+      `${totalDesbloqueados} ${textoDesbloqueados}; ` +
+      `${totalProximos} ${textoProximos}. ` +
+      textoProximoMarco;
+  }
+
+  if (emblemasFiltrados.length === 0) {
+    const estadoVazio = document.createElement("p");
+    estadoVazio.className = "empty-state";
+    estadoVazio.textContent = "Nenhum emblema encontrado.";
+    listaEmblemas.replaceChildren(estadoVazio);
+  }
+}
+
+if (campoBuscaEmblemas) {
+  campoBuscaEmblemas.addEventListener("input", atualizarEmblemas);
 }
 
 function atualizarPasse() {
   if (!controleMeses) {
-
-// Correção 3: o status escrito informa se o emblema está bloqueado, sem depender apenas da cor.
-
     return;
   }
 
   const mesesAtuais = Number(controleMeses.value);
   const unidade = mesesAtuais === 1 ? "mês" : "meses";
 
-  // Correção 4: leitores de tela recebem o valor do controle com a unidade adequada.
   controleMeses.setAttribute(
     "aria-valuetext",
     `${mesesAtuais} ${unidade} de participação`,
@@ -217,7 +359,6 @@ function alternarFavorito(meses) {
 }
 
 if (listaEmblemas) {
-  // Correção: os botões de favorito funcionam por teclado e usam um único ouvinte.
   listaEmblemas.addEventListener("click", (evento) => {
     const botao = evento.target.closest("[data-favorite]");
 
@@ -256,7 +397,6 @@ if (botaoSalvarPasse && controleMeses) {
 }
 
 if (formulario) {
-  // Correção: a resposta do formulário é anunciada por uma região de status.
   if (mensagemFormulario) {
     mensagemFormulario.setAttribute("role", "status");
     mensagemFormulario.setAttribute("aria-live", "polite");
@@ -307,5 +447,56 @@ if (botaoInteresse && statusInteresse) {
     statusInteresse.textContent = novoEstado
       ? "Seu interesse foi registrado neste navegador."
       : "Seu interesse foi removido.";
+  });
+}
+
+const botaoMenuHeader = document.querySelector("#menu-toggle");
+const menuNavegacao = document.querySelector("#main-nav");
+
+if (botaoMenuHeader && menuNavegacao) {
+  function definirMenuAberto(aberto) {
+    menuNavegacao.classList.toggle("menu-aberto", aberto);
+    botaoMenuHeader.setAttribute("aria-expanded", String(aberto));
+    botaoMenuHeader.setAttribute(
+      "aria-label",
+      aberto ? "Fechar menu" : "Abrir menu",
+    );
+  }
+
+  botaoMenuHeader.addEventListener("click", () => {
+    const estaAberto =
+      botaoMenuHeader.getAttribute("aria-expanded") === "true";
+
+    definirMenuAberto(!estaAberto);
+  });
+
+  menuNavegacao.addEventListener("click", (evento) => {
+    const link = evento.target.closest("a[href^='#']");
+
+    if (!link) {
+      return;
+    }
+
+    menuNavegacao.querySelectorAll("a").forEach((item) => {
+      item.classList.remove("ativo");
+      item.removeAttribute("aria-current");
+    });
+
+    link.classList.add("ativo");
+    link.setAttribute("aria-current", "location");
+
+    if (!link.classList.contains("dropdown-trigger")) {
+      definirMenuAberto(false);
+    }
+  });
+
+  document.addEventListener("keydown", (evento) => {
+    const menuAberto =
+      botaoMenuHeader.getAttribute("aria-expanded") === "true";
+
+    if (evento.key === "Escape" && menuAberto) {
+      definirMenuAberto(false);
+      botaoMenuHeader.focus();
+    }
   });
 }

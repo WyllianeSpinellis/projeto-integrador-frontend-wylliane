@@ -1,255 +1,433 @@
 <!doctype html>
 <html lang="pt-BR">
-<head>  
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="SapaClub: um fã-clube fictício para celebrar mulheres lésbicas."
-    >
+      content="SapaClub: um fã-clube fictício para celebrar mulheres lésbicas, compartilhar histórias e colecionar emblemas."
+    />
     <title>SapaClub — nosso orgulho, nosso espaço</title>
 
-<link
-  href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
-  rel="stylesheet"
-  integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB"
-  crossorigin="anonymous"
->
-<link rel="stylesheet" href="css/style.css">
-
-<script
-  src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
-  integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
-  crossorigin="anonymous"
-  defer
->
-</script>
-<script src="js/script.js" defer></script>
-</head>
+    <link rel="stylesheet" href="css/reset.css" />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
 
   <body>
     <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
 
     <header class="topbar">
       <a class="brand" href="#inicio" aria-label="SapaClub, início">
-  <span class="brand-name-sapa">Sapa</span>Club
-</a>
+        <span class="brand-name-sapa">Sapa</span>Club
+      </a>
 
-      <nav class="menu-card" aria-label="Navegação principal">
-  <a href="#emblemas">Emblemas</a>
-  <a href="#meu-passe">Meu passe</a>
-  <a href="#sobre">Sobre o clube</a>
-  <a href="#entrar">Fazer parte</a>
-</nav>
+      <button
+        class="menu-toggle"
+        id="menu-toggle"
+        type="button"
+        aria-label="Abrir menu"
+        aria-expanded="false"
+        aria-controls="main-nav"
+      >
+        ☰
+      </button>
+
+      <nav class="menu-card" id="main-nav" aria-label="Navegação principal">
+        <a class="ativo" href="#inicio" aria-current="page">Início</a>
+        <a href="#emblemas">Emblemas</a>
+        <a href="#meu-passe">Meu passe</a>
+
+        <div class="menu-dropdown">
+          <a class="dropdown-trigger" href="#sobre">
+            Sobre o clube <span aria-hidden="true">⌄</span>
+          </a>
+          <div class="dropdown-menu">
+            <a href="#sobre">Nossa história</a>
+            <a href="#bandeiras">Bandeiras</a>
+          </div>
+        </div>
+
+        <a href="#entrar">Fazer parte</a>
+      </nav>
     </header>
 
     <main id="conteudo">
       <section id="inicio" class="hero">
         <div class="hero-content">
           <p>Um clube feito por e para nós</p>
-          <h1>Nosso orgulho<br>Nosso espaço.</h1>
+          <h1>SapaClub.<br />Nosso orgulho. Nosso espaço.</h1>
           <p>
-            Um fã-clube fictício para celebrar mulheres lésbicas, criar laços
-            e colecionar emblemas.
+            Um fã-clube fictício para celebrar mulheres lésbicas, criar laços e
+            colecionar emblemas.
           </p>
           <a href="#emblemas">Conheça os emblemas</a>
         </div>
 
         <img
           class="hero-illustration"
-          src="assets/ilustracao-sapaclub.svg"
+          src="assets/images/ilustracao-sapaclub.svg"
           alt="Dois corações em tons de rosa e lilás com uma estrela ao centro"
           width="430"
           height="360"
-        >
+        />
       </section>
 
       <section id="mensagem" aria-labelledby="mensagem-titulo">
         <h2 id="mensagem-titulo">Uma mensagem de boas-vindas</h2>
-        <p>Um oi para quem está chegando ao SapaClub, CUIDADO É ALTO! </p>
+        <p>
+          Um oi para quem está chegando ao SapaClub. O áudio pode estar alto.
+        </p>
 
+        <!-- preload="metadata" carrega informações do áudio antes do play, sem baixar o arquivo inteiro de início. -->
         <audio controls preload="metadata">
-          <source src="assets/audio/boas-vindas.mp3" type="audio/mpeg">
-          <source src="assets/audio/boas-vindas.aac" type="audio/aac">
-        </audio>  
+          <source src="assets/audio/boas-vindas.mp3" type="audio/mpeg" />
+          <source src="assets/audio/boas-vindas.aac" type="audio/aac" />
+          Seu navegador não consegue reproduzir este áudio.
+        </audio>
       </section>
 
-      <section id="emblemas">
-        <h2>Seu tempo, seu emblema.</h2>
+      <section id="emblemas" aria-labelledby="emblemas-titulo">
+        <h2 id="emblemas-titulo">Seu tempo, seu emblema.</h2>
         <p>Cada etapa da sua jornada no clube desbloqueia um novo emblema.</p>
-
-<!-- Correção 2: removemos role=list/listitem redundantes, que causavam incompatibilidade entre os papéis ARIA. -->
-
+        <div class="badge-tools">
+  <label for="badge-search">Buscar emblema pelo nome</label>
+  <input
+    id="badge-search"
+    type="search"
+    autocomplete="off"
+    placeholder="Ex.: Faísca"
+  />
+  <p id="badge-summary" role="status" aria-live="polite"></p>
+</div>
         <div id="badge-list" aria-label="Coleção de emblemas"></div>
+
+        <h3>Etapas da coleção</h3>
+        <table class="badge-table">
+          <caption>
+            Emblemas fictícios por tempo de participação no clube
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Tempo no clube</th>
+              <th scope="col">Emblema</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1 mês</td>
+              <td>Faísca</td>
+            </tr>
+            <tr>
+              <td>2 meses</td>
+              <td>Brilho</td>
+            </tr>
+            <tr>
+              <td>3 meses</td>
+              <td>Constelação</td>
+            </tr>
+            <tr>
+              <td>6 meses</td>
+              <td>Orgulho</td>
+            </tr>
+            <tr>
+              <td>9 meses</td>
+              <td>Raízes</td>
+            </tr>
+            <tr>
+              <td>12 meses</td>
+              <td>Lenda</td>
+            </tr>
+            <tr>
+              <td>18 meses</td>
+              <td>Ícone</td>
+            </tr>
+            <tr>
+              <td>24 meses</td>
+              <td>Eternidade</td>
+            </tr>
+          </tbody>
+        </table>
       </section>
 
-      <section id="meu-passe">
-        <h2>Veja sua coleção crescer</h2>
+      <section id="meu-passe" aria-labelledby="passe-titulo">
+        <h2 id="passe-titulo">Veja sua coleção crescer</h2>
         <label for="months">Tempo de clube, em meses</label>
-        <input id="months" type="range" min="0" max="24" value="1">
+        <input id="months" type="range" min="0" max="24" value="1" />
         <button id="save-pass" type="button">Salvar meu passe</button>
+        <p id="pass-status" role="status" aria-live="polite"></p>
       </section>
 
-      <section id="sobre">
-        <h2>Um clube para pertencer</h2>
+      <section id="sobre" aria-labelledby="sobre-titulo">
+        <h2 id="sobre-titulo">Um clube para pertencer</h2>
         <p>
           O SapaClub nasceu da ideia de criar um espaço online onde mulheres
           lésbicas possam celebrar suas histórias, compartilhar interesses e
           criar vínculos com outras mulheres que se reconhecem nessa comunidade.
         </p>
         <p>
-          A proposta é acolher conversas respeitosas, apoiar a expressão de
-          cada integrante e valorizar a cultura lésbica. Os emblemas representam
-          o tempo e as memórias construídas junto ao clube.
+          A proposta é acolher conversas respeitosas, apoiar a expressão de cada
+          integrante e valorizar a cultura lésbica. Os emblemas representam o
+          tempo e as memórias construídas junto ao clube.
         </p>
-          Este projeto é fictício.<br>
-          Foi desenvolvido para a disciplina de Desenvolvimento Front-end para Web, ministrada pelo professor: Jeofton Costa Melo.<br> Turma: F, Análise e Desenvolvimento de Sistemas, 2º Período.
+
+        <h3>O que valorizamos</h3>
+        <ul class="about-values">
+          <li>Acolhimento e respeito nas conversas.</li>
+          <li>Liberdade para cada integrante se expressar.</li>
+          <li>Compartilhamento de histórias e interesses.</li>
+        </ul>
+
+        <p class="project-note">
+          Este projeto é fictício e foi desenvolvido para a disciplina de
+          Desenvolvimento Front-end para Web, ministrada pelo professor Jeofton
+          Costa Melo. Turma A — Análise e Desenvolvimento de Sistemas, 2º
+          período.
+        </p>
       </section>
 
       <section id="bandeiras" aria-labelledby="bandeiras-titulo">
-  <h2 id="bandeiras-titulo">Bandeiras que celebram nossa comunidade</h2>
-  <p>
-    Uma seleção de bandeiras LGBTQIAPN+. Cada uma representa histórias e
-    identidades diversas; existem outras bandeiras e variações.
-  </p>
+        <h2 id="bandeiras-titulo">Bandeiras que celebram nossa comunidade</h2>
+        <p>
+          Uma seleção de bandeiras LGBTQIAPN+. Cada uma representa histórias e
+          identidades diversas; existem outras bandeiras e variações.
+        </p>
+        <p>
+          Para consultar um glossário sobre gênero e sexualidade, visite o
+          <a
+            href="https://www.gov.br/pf/pt-br/assuntos/glossario-de-direitos-humanos/genero-e-sexualidade"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Glossário de Direitos Humanos da Polícia Federal</a
+          >.
+        </p>
 
-  <div class="flag-grid">
-    <article class="flag-card">
-      <img src="assets/bandeiras/bandeira-orgulho.svg" alt="Bandeira arco-íris do orgulho LGBTQIA+">
-      <h3>Orgulho LGBTQIA+</h3>
-      <p>A sigla reúne diferentes orientações sexuais, identidades de gênero e características sexuais. Homossexualidade é sentir atração afetiva, romântica e/ou sexual por pessoas do mesmo gênero.</p>
-    </article>
+        <div class="flag-grid">
+          <article class="flag-card">
+            <img
+              src="assets/images/bandeiras/bandeira-orgulho.svg"
+              alt="Bandeira arco-íris do orgulho LGBTQIA+"
+            />
+            <h3>Orgulho LGBTQIA+</h3>
+            <p>
+              A sigla reúne diferentes orientações sexuais, identidades de
+              gênero e características sexuais. Homossexualidade é sentir
+              atração afetiva, romântica e/ou sexual por pessoas do mesmo
+              gênero.
+            </p>
+          </article>
 
-    <article class="flag-card">
-      <img src="assets/bandeiras/bandeira-lesbica.svg" alt="Bandeira lésbica Sunset, com faixas em tons de laranja, branco e rosa">
-      <h3>Orgulho lésbico</h3>
-      <p>Mulher que sente atração afetiva, romântica e/ou sexual por outras mulheres. Algumas pessoas não binárias também usam essa identidade.</p>
-    </article>
+          <article class="flag-card">
+            <img
+              src="assets/images/bandeiras/bandeira-lesbica.svg"
+              alt="Bandeira lésbica Sunset, com faixas em tons de laranja, branco e rosa"
+            />
+            <h3>Orgulho lésbico</h3>
+            <p>
+              Mulher que sente atração afetiva, romântica e/ou sexual por outras
+              mulheres. Algumas pessoas não binárias também usam essa
+              identidade.
+            </p>
+          </article>
 
-    <article class="flag-card">
-      <img src="assets/bandeiras/bandeira-bissexual.svg" alt="Bandeira bissexual, com faixas rosa, roxa e azul">
-      <h3>Orgulho bissexual</h3>
-      <p>Pessoa que pode sentir atração por mais de um gênero. Essa atração não precisa ser igual ou acontecer da mesma forma.</p>
-    </article>
+          <article class="flag-card">
+            <img
+              src="assets/images/bandeiras/bandeira-bissexual.svg"
+              alt="Bandeira bissexual, com faixas rosa, roxa e azul"
+            />
+            <h3>Orgulho bissexual</h3>
+            <p>
+              Pessoa que pode sentir atração por mais de um gênero. Essa atração
+              não precisa ser igual ou acontecer da mesma forma.
+            </p>
+          </article>
 
-    <article class="flag-card">
-      <img src="assets/bandeiras/bandeira-trans.svg" alt="Bandeira trans, com faixas azuis, rosas e brancas">
-      <h3>Orgulho trans</h3>
-      <p>Pessoa cuja identidade de gênero é diferente do gênero que lhe foi atribuído ao nascer. Ser trans não determina por quem a pessoa sente atração.</p>
-    </article>
+          <article class="flag-card">
+            <img
+              src="assets/images/bandeiras/bandeira-trans.svg"
+              alt="Bandeira trans, com faixas azuis, rosas e brancas"
+            />
+            <h3>Orgulho trans</h3>
+            <p>
+              Pessoa cuja identidade de gênero é diferente do gênero que lhe foi
+              atribuído ao nascer. Ser trans não determina por quem a pessoa
+              sente atração.
+            </p>
+          </article>
 
-    <article class="flag-card">
-      <img src="assets/bandeiras/bandeira-pansexual.svg" alt="Bandeira pansexual, com faixas rosa, amarela e azul">
-      <h3>Orgulho pansexual</h3>
-      <p>Pessoa que pode sentir atração afetiva, romântica e/ou sexual por pessoas de qualquer gênero. Isso não significa sentir atração por todas as pessoas.</p>
-    </article>
+          <article class="flag-card">
+            <img
+              src="assets/images/bandeiras/bandeira-pansexual.svg"
+              alt="Bandeira pansexual, com faixas rosa, amarela e azul"
+            />
+            <h3>Orgulho pansexual</h3>
+            <p>
+              Pessoa que pode sentir atração afetiva, romântica e/ou sexual por
+              pessoas de qualquer gênero. Isso não significa sentir atração por
+              todas as pessoas.
+            </p>
+          </article>
 
-    <article class="flag-card">
-      <img src="assets/bandeiras/bandeira-nao-binaria.svg" alt="Bandeira não binária, com faixas amarela, branca, roxa e preta">
-      <h3>Orgulho não binário</h3>
-      <p>Pessoa que não se identifica exclusivamente como homem ou mulher. Pode se identificar com mais de um gênero, com nenhum ou com uma identidade fluida.</p>
-    </article>
+          <article class="flag-card">
+            <img
+              src="assets/images/bandeiras/bandeira-nao-binaria.svg"
+              alt="Bandeira não binária, com faixas amarela, branca, roxa e preta"
+            />
+            <h3>Orgulho não binário</h3>
+            <p>
+              Pessoa que não se identifica exclusivamente como homem ou mulher.
+              Pode se identificar com mais de um gênero, com nenhum ou com uma
+              identidade fluida.
+            </p>
+          </article>
 
-    <article class="flag-card">
-      <img src="assets/bandeiras/bandeira-assexual.svg" alt="Bandeira assexual, com faixas preta, cinza, branca e roxa">
-      <h3>Orgulho assexual</h3>
-      <p>Pessoa que sente pouca ou nenhuma atração sexual. Isso não determina se sente atração romântica ou deseja relacionamentos.</p>
-    </article>
+          <article class="flag-card">
+            <img
+              src="assets/images/bandeiras/bandeira-assexual.svg"
+              alt="Bandeira assexual, com faixas preta, cinza, branca e roxa"
+            />
+            <h3>Orgulho assexual</h3>
+            <p>
+              Pessoa que sente pouca ou nenhuma atração sexual. Isso não
+              determina se sente atração romântica ou deseja relacionamentos.
+            </p>
+          </article>
 
-    <article class="flag-card">
-      <img src="assets/bandeiras/bandeira-arromantica.svg" alt="Bandeira arromântica, com faixas verdes, branca, cinza e preta">
-      <h3>Orgulho arromântico</h3>
-      <p>Pessoa que sente pouca ou nenhuma atração romântica. Isso é diferente da atração sexual, que pode variar de pessoa para pessoa.</p>
-    </article>
+          <article class="flag-card">
+            <img
+              src="assets/images/bandeiras/bandeira-arromantica.svg"
+              alt="Bandeira arromântica, com faixas verdes, branca, cinza e preta"
+            />
+            <h3>Orgulho arromântico</h3>
+            <p>
+              Pessoa que sente pouca ou nenhuma atração romântica. Isso é
+              diferente da atração sexual, que pode variar de pessoa para
+              pessoa.
+            </p>
+          </article>
 
-    <article class="flag-card">
-      <img src="assets/bandeiras/bandeira-intersexo.svg" alt="Bandeira intersexo amarela com um círculo roxo">
-      <h3>Orgulho intersexo</h3>
-      <p>Pessoa que nasce com características sexuais que variam das definições típicas de masculino ou feminino. Intersexo não é uma orientação sexual.</p>
-    </article>
+          <article class="flag-card">
+            <img
+              src="assets/images/bandeiras/bandeira-intersexo.svg"
+              alt="Bandeira intersexo amarela com um círculo roxo"
+            />
+            <h3>Orgulho intersexo</h3>
+            <p>
+              Pessoa que nasce com características sexuais que variam das
+              definições típicas de masculino ou feminino. Intersexo não é uma
+              orientação sexual.
+            </p>
+          </article>
 
-    <article class="flag-card">
-      <img src="assets/bandeiras/bandeira-agenero.svg" alt="Bandeira agênero, com faixas pretas, cinzas, brancas e verdes">
-      <h3>Orgulho agênero</h3>
-      <p>Pessoa que não se identifica com nenhum gênero ou sente que não tem gênero. Algumas pessoas agênero também se identificam como não binárias.</p>
-    </article>
-  </div>
-</section>
+          <article class="flag-card">
+            <img
+              src="assets/images/bandeiras/bandeira-agenero.svg"
+              alt="Bandeira agênero, com faixas pretas, cinzas, brancas e verdes"
+            />
+            <h3>Orgulho agênero</h3>
+            <p>
+              Pessoa que não se identifica com nenhum gênero ou sente que não
+              tem gênero. Algumas pessoas agênero também se identificam como não
+              binárias.
+            </p>
+          </article>
+        </div>
+      </section>
 
       <section id="destaque" aria-labelledby="destaque-titulo">
-  <div class="container">
-    <div class="row justify-content-start">
-      <div class="col-12 col-lg-8">
-        <article class="event-card">
-          <p class="event-label">Destaque da comunidade</p>
+        <div class="event-container">
+          <article class="event-card">
+            <p class="event-label">Destaque da comunidade</p>
 
-          <h2 id="destaque-titulo">
-            Roda de conversa: nossas histórias
-          </h2>
+            <h2 id="destaque-titulo">Roda de conversa: nossas histórias</h2>
 
-          <p>
-            Um encontro fictício para celebrar experiências, trocar ideias
-            e criar laços com outras mulheres lésbicas.
-          </p>
+            <p>
+              Um encontro fictício para celebrar experiências, trocar ideias e
+              criar laços com outras mulheres lésbicas.
+            </p>
 
-          <button
-            id="interest-button"
-            class="event-interest-button"
-            type="button"
-            aria-pressed="false"
-          >
-            Tenho interesse
-          </button>
+            <button
+              id="interest-button"
+              class="event-interest-button"
+              type="button"
+              aria-pressed="false"
+            >
+              Tenho interesse
+            </button>
 
-          <p
-            id="interest-status"
-            class="event-status"
-            role="status"
-            aria-live="polite"
-          >
-            Seu interesse ainda não foi registrado.
-          </p>
-        </article>
-      </div>
-    </div>
-  </div>
-</section>
-      <section id="entrar">
-        <h2>Seu lugar também é aqui</h2>
+            <p
+              id="interest-status"
+              class="event-status"
+              role="status"
+              aria-live="polite"
+            >
+              Seu interesse ainda não foi registrado.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section id="entrar" aria-labelledby="entrar-titulo">
+        <h2 id="entrar-titulo">Seu lugar também é aqui</h2>
 
         <form id="join-form">
-          <label for="name">Como podemos te chamar?</label>
-          <input
-            id="name"
-            name="name"
-            type="text"
-            required
-            maxlength="40"
-          >
+          <fieldset class="join-fields">
+            <legend>Dados fictícios para participar do clube</legend>
 
-          <label for="email">Seu e-mail</label>
-          <input id="email" name="email" type="email" required>
+            <label for="name">Como podemos te chamar?</label>
+            <input
+              id="name"
+              name="name"
+              type="text"
+              required
+              minlength="2"
+              maxlength="40"
+              autocomplete="name"
+            />
 
-          <label for="plan">Escolha seu passe fictício</label>
-          <select id="plan" name="plan" required>
-            <option value="">Selecione uma opção</option>
-            <option>Faísca — 1 mês</option>
-            <option>Brilho — 2 meses</option>
-            <option>Orgulho — 6 meses</option>
-            <option>Lenda — 12 meses</option>
-            <option>Ícone — 24 meses</option>
-          </select>
+            <label for="nickname">Escolha um apelido para o clube</label>
+            <input
+              id="nickname"
+              name="nickname"
+              type="text"
+              maxlength="24"
+              autocomplete="nickname"
+            />
 
-          <button type="submit">Entrar no clube</button>
+            <label for="email">Seu e-mail</label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              required
+              autocomplete="email"
+            />
+
+            <label for="plan">Escolha seu passe fictício</label>
+            <select id="plan" name="plan" required>
+              <option value="">Selecione uma opção</option>
+              <option>Faísca — 1 mês</option>
+              <option>Brilho — 2 meses</option>
+              <option>Orgulho — 6 meses</option>
+              <option>Lenda — 12 meses</option>
+              <option>Ícone — 24 meses</option>
+            </select>
+
+            <button type="submit">Entrar no clube</button>
+          </fieldset>
+
           <p id="form-status" role="status" aria-live="polite"></p>
         </form>
       </section>
     </main>
 
     <footer>
-      <p>Wylliane Cavalcante Spinellis <br>
-        Sapa Club - Um projeto fictício feito com orgulho e código.</p>
+      <p>
+        Wylliane Cavalcante Spinellis<br />
+        SapaClub — um projeto fictício feito com orgulho e código.
+      </p>
       <a href="#inicio">Voltar ao início</a>
     </footer>
+
+    <script src="js/script.js" defer></script>
   </body>
 </html>
