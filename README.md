@@ -77,6 +77,8 @@ Abra `index.html` em um navegador. Para trabalhar no projeto, também é possív
 ├── .gitignore
 ├── index.html
 └── README.md
+```
+
 ## Mapa dos requisitos
 
 | Requisito | Onde foi atendido |
