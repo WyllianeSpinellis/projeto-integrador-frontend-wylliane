@@ -6,7 +6,7 @@ O projeto foi desenvolvido como atividade acadêmica de Desenvolvimento Front-en
 
 ## Acesse o projeto
 
-[Visitar o SapaClub publicado](https://wyllianespinellis.github.io/sapaclub/)
+[Visitar o SapaClub publicado](https://wyllianespinellis.github.io/projeto-integrador-frontend-wylliane/)
 
 ## Capturas de tela
 
